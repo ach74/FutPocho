@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FutPocho - Pachangas Balanceadas</title>
+    <!-- Fuente moderna -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos base (Vanilla CSS) */
+        :root {
+            --bg-color: #282828;
+            --surface-color: #333333;
+            --border-color: #444444;
+            --text-main: #ffffff;
+            --text-muted: #aaaaaa;
+            --primary: #126e51;
+            --primary-hover: #0f5c44;
+            --secondary: #f4d330;
+            --secondary-hover: #dcb311;
+            --danger: #ef4444;
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--secondary);
+            margin-bottom: 2rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background-color: #fef9c3; /* Amarillo pastel */
+            color: #1e293b;
+            border: none;
+            border-radius: 2px 2px 15px 2px;
+            padding: 1.5rem;
+            box-shadow: 3px 5px 8px rgba(0,0,0,0.4), inset 0 -3px 5px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        .card::before, .equipo-card::before {
+            content: '';
+            position: absolute;
+            top: -10px; left: 50%;
+            transform: translateX(-50%);
+            width: 40px; height: 20px;
+            background: rgba(255,255,255,0.6);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .card:nth-child(1) { transform: rotate(-1deg); }
+        .card:nth-child(2) { transform: rotate(1deg); }
+
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            padding-bottom: 0.5rem;
+            color: #1e293b;
+        }
+
+        /* Formulario */
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; font-size: 0.875rem; color: #475569; margin-bottom: 0.25rem; font-weight: bold; }
+        input[type="text"], input[type="number"], select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 4px;
+            border: 1px solid rgba(0,0,0,0.2);
+            background: rgba(255,255,255,0.7);
+            color: #1e293b;
+            font-family: inherit;
+        }
+        input[type="range"] {
+            width: 100%;
+            margin-top: 0.5rem;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+        input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-success { background: var(--primary); color: white; margin-bottom: 0.5rem; }
+        .btn-success:hover { background: var(--primary-hover); }
+        .btn-random { background: var(--secondary); color: #1e1e1e; }
+        .btn-random:hover { background: var(--secondary-hover); }
+        
+        /* Lista de jugadores */
+        .lista-jugadores { max-height: none; overflow-y: visible; margin-bottom: 1rem; }
+        .jugador-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border: 1px solid transparent;
+        }
+        .jugador-item:hover { border-color: var(--border-color); }
+        .jugador-info { display: flex; flex-direction: column; }
+        .jugador-nombre { font-weight: 600; }
+        .jugador-meta { font-size: 0.75rem; color: #475569; }
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid transparent;
+            padding: 0.4rem 0.6rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-delete:hover { background: var(--danger); color: white; }
+
+        /* Resultados (Equipos) */
+        .resultados {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+        .equipo-card {
+            background-color: #dcfce7; /* Verde pastel */
+            color: #1e293b;
+            border: none;
+            border-radius: 2px 2px 15px 2px;
+            padding: 1.5rem;
+            box-shadow: 3px 5px 8px rgba(0,0,0,0.4), inset 0 -3px 5px rgba(0,0,0,0.05);
+            position: relative;
+            transform: rotate(-1deg);
+        }
+        .equipo-card.equipo-b { transform: rotate(1.5deg); background-color: #e0e7ff; /* Azul pastel */ }
+        .equipo-card h3 { text-align: center; color: #1e293b; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 0.5rem; }
+        .equipo-card.equipo-b h3 { color: #1e293b; }
+        .btn-clear {
+            grid-column: 1 / -1;
+            background: transparent;
+            border: 1px solid var(--text-muted);
+            color: var(--text-muted);
+            padding: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 0.5rem;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .btn-clear:hover { background: rgba(255,255,255,0.1); color: white; }
+    </style>
+</head>
+<body>
+
+    <h1>⚽ FutPocho Balancer</h1>
+
+    <div class="container">
+        
+        <!-- Tarjeta de Registro -->
+        <div class="card">
+            <h2>Crear Jugador</h2>
+            <form id="formJugador">
+                <input type="hidden" id="jugadorId" value="">
+                <div class="form-group">
+                    <label for="nombre">Nombre del Jugador</label>
+                    <input type="text" id="nombre" required placeholder="Ej: Carlos">
+                </div>
+                
+                <div class="form-group">
+                    <label for="posicion">Posición Predominante</label>
+                    <select id="posicion" required>
+                        <option value="Delantero">⚽ Delantero</option>
+                        <option value="Medio">🎯 Medio</option>
+                        <option value="Defensa">🛡️ Defensa</option>
+                        <option value="Todoterreno">⚡ Todoterreno</option>
+                        <option value="Portero">🧤 Portero</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="experiencia">Nivel Técnico / Experiencia: <span id="valExp" style="color: var(--secondary); font-weight: bold;">3</span></label>
+                    <input type="range" id="experiencia" min="1" max="5" value="3" required oninput="document.getElementById('valExp').innerText = this.value">
+                </div>
+
+                <div class="form-group">
+                    <label for="cardio">Capacidad Física / Cardio: <span id="valCardio" style="color: var(--secondary); font-weight: bold;">3</span></label>
+                    <input type="range" id="cardio" min="1" max="5" value="3" required oninput="document.getElementById('valCardio').innerText = this.value">
+                </div>
+
+                <button type="submit" id="btnSubmit" class="btn btn-primary">Añadir a la Convocatoria</button>
+            </form>
+
+            <hr style="border: 0; border-top: 1px dashed rgba(0,0,0,0.2); margin: 1.5rem 0;">
+
+            <h2>Carga en Lote (Pegar Lista)</h2>
+            <div class="form-group">
+                <textarea id="listaNombres" rows="4" placeholder="Carlos&#10;María&#10;Juan, Pedro..."></textarea>
+            </div>
+            <button onclick="subirLista()" class="btn btn-success" style="margin-bottom: 0;">Subir Lista</button>
+        </div>
+
+        <!-- Tarjeta de Convocatoria -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.1); margin-bottom: 1rem; padding-bottom: 0.5rem;">
+                <h2 style="border: none; margin: 0; padding: 0;">Convocados (<span id="contador">0</span>)</h2>
+                <button class="btn-delete" onclick="borrarTodos()" style="margin: 0; padding: 0.5rem; font-size: 0.875rem;">🗑️ Borrar Todos</button>
+            </div>
+            <div class="lista-jugadores" id="listaConvocados">
+                <!-- Se inyecta por JS -->
+            </div>
+            
+            <button class="btn btn-success" onclick="generarEquipos('equilibrado')">⚖️ Generar Reparto Equilibrado</button>
+            <button class="btn btn-random" onclick="generarEquipos('aleatorio')">🎲 Generar Reparto Aleatorio</button>
+        </div>
+
+        <!-- Resultados -->
+        <div class="resultados" id="seccionResultados" style="display: none;">
+            <button class="btn-clear" onclick="limpiarResultados()">🧹 Limpiar Equipos</button>
+            <div class="equipo-card">
+                <h3 id="tituloEquipoA">EQUIPO A</h3>
+                <div id="equipoA"></div>
+            </div>
+            <div class="equipo-card equipo-b">
+                <h3 id="tituloEquipoB">EQUIPO B</h3>
+                <div id="equipoB"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Lógica de UI - Vanilla JS
+        const API_URL = '/api';
+
+        document.addEventListener('DOMContentLoaded', cargarJugadores);
+
+        document.getElementById('formJugador').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                nombre: document.getElementById('nombre').value,
+                posicion: document.getElementById('posicion').value,
+                experiencia: document.getElementById('experiencia').value,
+                cardio: document.getElementById('cardio').value
+            };
+
+            const editId = document.getElementById('jugadorId').value;
+            const method = editId ? 'PUT' : 'POST';
+            const url = editId ? `${API_URL}/jugadores/${editId}` : `${API_URL}/jugadores`;
+
+            try {
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (res.ok) {
+                    document.getElementById('formJugador').reset();
+                    document.getElementById('experiencia').value = 3;
+                    document.getElementById('cardio').value = 3;
+                    document.getElementById('valExp').innerText = '3';
+                    document.getElementById('valCardio').innerText = '3';
+                    document.getElementById('jugadorId').value = '';
+                    document.getElementById('btnSubmit').innerText = 'Añadir a la Convocatoria';
+                    cargarJugadores();
+                } else {
+                    const err = await res.json();
+                    alert('Error: ' + err.error);
+                }
+            } catch (error) {
+                console.error('Error al guardar:', error);
+            }
+        });
+
+        async function subirLista() {
+            const texto = document.getElementById('listaNombres').value;
+            if (!texto.trim()) return;
+
+            // Separar por comas o saltos de línea
+            const nombres = texto.split(/[\n,]+/).map(n => n.trim()).filter(n => n.length > 0);
+            if (nombres.length === 0) return;
+
+            try {
+                const res = await fetch(`${API_URL}/jugadores/batch`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombres })
+                });
+
+                if (res.ok) {
+                    document.getElementById('listaNombres').value = '';
+                    cargarJugadores();
+                } else {
+                    const err = await res.json();
+                    alert('Error: ' + err.error);
+                }
+            } catch (error) {
+                console.error('Error en carga por lote:', error);
+            }
+        }
+
+        async function cargarJugadores() {
+            try {
+                const res = await fetch(`${API_URL}/jugadores`);
+                const jugadores = await res.json();
+                
+                const contenedor = document.getElementById('listaConvocados');
+                document.getElementById('contador').innerText = jugadores.length;
+                
+                if (jugadores.length === 0) {
+                    contenedor.innerHTML = '<p style="color:var(--text-muted);text-align:center;">No hay jugadores inscritos.</p>';
+                    return;
+                }
+
+                const iconos = { 'Portero': '🧤', 'Defensa': '🛡️', 'Medio': '🎯', 'Todoterreno': '⚡', 'Delantero': '⚽' };
+                contenedor.innerHTML = jugadores.map(j => `
+                    <div class="jugador-item">
+                        <div class="jugador-info">
+                            <span class="jugador-nombre">${j.nombre}</span>
+                            <span class="jugador-meta">${iconos[j.posicion]} ${j.posicion} | Tec: ${j.experiencia} | Fis: ${j.cardio}</span>
+                        </div>
+                        <div style="display: flex; gap: 5px;">
+                            <button class="btn-edit" onclick="editarJugador(${j.id}, '${j.nombre}', '${j.posicion}', ${j.experiencia}, ${j.cardio})" style="background: rgba(59, 130, 246, 0.1); color: var(--primary); border: 1px solid transparent; padding: 0.4rem 0.6rem; border-radius: 6px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='var(--primary)'; this.style.color='white';" onmouseout="this.style.background='rgba(59, 130, 246, 0.1)'; this.style.color='var(--primary)';">✏️</button>
+                            <button class="btn-delete" onclick="eliminarJugador(${j.id})">✕</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error al cargar:', error);
+            }
+        }
+
+        function editarJugador(id, nombre, posicion, experiencia, cardio) {
+            document.getElementById('jugadorId').value = id;
+            document.getElementById('nombre').value = nombre;
+            document.getElementById('posicion').value = posicion;
+            document.getElementById('experiencia').value = experiencia;
+            document.getElementById('cardio').value = cardio;
+            document.getElementById('valExp').innerText = experiencia;
+            document.getElementById('valCardio').innerText = cardio;
+            document.getElementById('btnSubmit').innerText = 'Actualizar Jugador';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function eliminarJugador(id) {
+            try {
+                const res = await fetch(`${API_URL}/jugadores/${id}`, { method: 'DELETE' });
+                if (res.ok) cargarJugadores();
+            } catch (error) {
+                console.error('Error al eliminar:', error);
+            }
+        }
+
+        async function borrarTodos() {
+            if (!confirm('¿Estás seguro de que quieres borrar TODOS los jugadores? Esta acción no se puede deshacer.')) return;
+            try {
+                const res = await fetch(`${API_URL}/jugadores`, { method: 'DELETE' });
+                if (res.ok) {
+                    document.getElementById('seccionResultados').style.display = 'none';
+                    cargarJugadores();
+                }
+            } catch (error) {
+                console.error('Error al borrar todos:', error);
+            }
+        }
+
+        async function generarEquipos(tipo) {
+            try {
+                const res = await fetch(`${API_URL}/equipos/${tipo}`);
+                const data = await res.json();
+
+                if (!res.ok) {
+                    alert(data.error);
+                    return;
+                }
+
+                renderEquipo('equipoA', 'tituloEquipoA', data.equipoA, 'EQUIPO A');
+                renderEquipo('equipoB', 'tituloEquipoB', data.equipoB, 'EQUIPO B');
+                document.getElementById('seccionResultados').style.display = 'grid';
+                
+                // Scroll suave a los resultados
+                document.getElementById('seccionResultados').scrollIntoView({ behavior: 'smooth' });
+            } catch (error) {
+                console.error('Error al generar equipos:', error);
+            }
+        }
+
+        function renderEquipo(elementId, titleId, jugadores, nombreEquipo) {
+            const iconos = { 'Portero': '🧤', 'Defensa': '🛡️', 'Medio': '🎯', 'Todoterreno': '⚡', 'Delantero': '⚽' };
+            const totalScore = jugadores.reduce((acc, j) => acc + (j.score || 0), 0);
+            const media = jugadores.length > 0 ? (totalScore / jugadores.length).toFixed(2) : 0;
+            
+            document.getElementById(titleId).innerHTML = `${nombreEquipo} <br><span style="font-size: 0.75rem; color: #475569; font-weight: normal;">Media: ⭐ ${media}</span>`;
+
+            const html = jugadores.map(j => `
+                <div class="jugador-item">
+                    <div class="jugador-info">
+                        <span class="jugador-nombre">${j.nombre}</span>
+                        <span class="jugador-meta">${iconos[j.posicion]} ${j.posicion} ${j.score ? `| ⭐ ${j.score.toFixed(1)}` : ''}</span>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById(elementId).innerHTML = html;
+        }
+
+        function limpiarResultados() {
+            document.getElementById('seccionResultados').style.display = 'none';
+            document.getElementById('equipoA').innerHTML = '';
+            document.getElementById('equipoB').innerHTML = '';
+            document.getElementById('tituloEquipoA').innerHTML = 'EQUIPO A';
+            document.getElementById('tituloEquipoB').innerHTML = 'EQUIPO B';
+        }
+    </script>
+</body>
+</html>
