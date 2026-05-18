@@ -22,14 +22,19 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Todas las rutas de negocio están prefijadas con /api
 app.use('/api', apiRoutes);
 
-// 4. Iniciar el Servidor
-app.listen(PORT, () => {
-    console.log(`
+// 4. Iniciar el Servidor (Solo si NO estamos en Vercel)
+if (!process.env.VERCEL) {
+    app.listen(PORT, () => {
+        console.log(`
 =========================================
  ⚽ FutPocho - Servidor Iniciado
 =========================================
  🚀 URL Local: http://localhost:${PORT}
  📂 Arquitectura: Modular (MVC / Clean Code)
 =========================================
-    `);
-});
+        `);
+    });
+}
+
+// 5. Exportar para Vercel (Serverless)
+module.exports = app;
